@@ -1,0 +1,200 @@
+# ===========================================
+# 作業系統產生的檔案
+# ===========================================
+
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+# ===========================================
+# 編輯器和開發環境
+# ===========================================
+
+.vscode/
+!.vscode/settings.json
+*.sublime-project
+*.sublime-workspace
+.idea/
+*.swp
+*.swo
+*~
+
+# ===========================================
+# Node.js / npm
+# ===========================================
+
+node_modules/
+jspm_packages/
+
+# 日誌檔案
+logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# 診斷報告
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# 執行時資料
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# 覆蓋率報告
+lib-cov
+coverage
+*.lcov
+.nyc_output
+
+# Grunt 中間儲存
+.grunt
+
+# Bower 相依套件目錄
+bower_components
+
+# node-waf 設定
+.lock-wscript
+
+# 編譯的二進位套件
+build/Release
+
+# Snowpack 相依套件目錄
+web_modules/
+
+# TypeScript 快取
+*.tsbuildinfo
+
+# 選用的 npm 快取目錄
+.npm
+
+# ESLint 快取
+.eslintcache
+
+# Stylelint 快取
+.stylelintcache
+
+# Microbundle 快取
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+
+# 選用的 REPL 歷史記錄
+.node_repl_history
+
+# npm pack 輸出
+*.tgz
+
+# Yarn 完整性檔案
+.yarn-integrity
+
+# dotenv 環境變數檔案
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Parcel 快取
+.cache
+.parcel-cache
+
+# Next.js 建構輸出
+.next
+out
+
+# Nuxt.js 建構/產生輸出
+.nuxt
+dist
+
+# Gatsby 檔案
+.cache/
+
+# VuePress 建構輸出
+.vuepress/dist
+
+# VuePress v2.x 暫存和快取目錄
+.temp
+
+# Docusaurus 快取和產生的檔案
+.docusaurus
+
+# Serverless 目錄
+.serverless/
+
+# FuseBox 快取
+.fusebox/
+
+# DynamoDB Local 檔案
+.dynamodb/
+
+# TernJS port 檔案
+.tern-port
+
+# 儲存用於測試 VSCode 擴充套件的 VSCode 版本
+.vscode-test
+
+# Yarn v2
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# ===========================================
+# 備份和暫存檔案
+# ===========================================
+
+# 備份檔案
+*.bak
+*.backup
+*.tmp
+*.temp
+*.orig
+
+# 壓縮檔案
+*.zip
+*.tar.gz
+*.rar
+
+# ===========================================
+# 日誌和錯誤檔案
+# ===========================================
+
+*.log
+error.log
+access.log
+
+# ===========================================
+# 專案特定
+# ===========================================
+
+.htaccess
+.htaccess.local
+.ckfinder/
+files/
+uploads/
+mLog/
+common/conf/BasicEnum.php
+manager/ckeditor/config.js
+manager/ckfinder/config.php
+manager/class/Constants.php
+
+/assets/images/
+/assets/video/
+.trunk/
+**/error_log
