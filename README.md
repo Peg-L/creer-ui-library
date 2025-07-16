@@ -1,8 +1,9 @@
-<!-- 模板僅供參考，請依照各專案內容修改以下內容 -->
-<!-- 避免覆蓋原有此模板 repo，模板請使用 zip 下載或 clone 後將 .git 檔案刪除，重新 git init -->
+# 模板注意事項 (閱讀後刪除)
 
-<!-- images 放在 assets/ 內 -> /assets/images/，
-video 放在 assets/ 內 -> /assets/video/ -->
+- 模板僅供參考，請依照各專案內容修改以下內容
+- 創建 images 資料夾 放在 assets 內 -> /assets/images/
+- (如有影片檔案，請創建 video 資料夾 放在 assets/ 內 -> /assets/video/)
+- 避免覆蓋原有此模板 repo，模板請使用 zip 下載或 clone 後將 .git 檔案刪除，重新 git init
 
 # 全地產一頁式
 
