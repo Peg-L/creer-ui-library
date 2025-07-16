@@ -1,5 +1,8 @@
 <!-- 模板僅供參考，請依照各專案內容修改以下內容 -->
 
+<!-- images 放在 assets/ 內 -> /assets/images/，
+video 放在 assets/ 內 -> /assets/video/ -->
+
 # 全地產一頁式
 
 ## 目錄
