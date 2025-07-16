@@ -1,4 +1,5 @@
 <!-- 模板僅供參考，請依照各專案內容修改以下內容 -->
+<!-- 避免覆蓋原有此模板 repo，模板請使用 zip 下載或 clone 後將 .git 檔案刪除，重新 git init -->
 
 <!-- images 放在 assets/ 內 -> /assets/images/，
 video 放在 assets/ 內 -> /assets/video/ -->
