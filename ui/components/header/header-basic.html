@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-TW">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>基礎 Header 元件</title>
+
+        <!-- Tailwind CSS -->
+        <script src="https://cdn.tailwindcss.com"></script>
+    </head>
+    <body>
+        <!-- 
+  基礎 Header 元件 - 彈性版
+  包含：Logo、導覽選單、手機版漢堡選單
+  RWD：手機版使用側邊滑出選單
+
+  🎨 快速客製化指南：
+  - 背景色：bg-white → bg-gray-50 / bg-neutral-100 等
+  - 陰影：shadow-md → shadow-sm / shadow-lg / shadow-xl
+  - 文字顏色：text-gray-800 → text-slate-900 / text-neutral-700 等
+  - Hover 顏色：hover:text-blue-600 → hover:text-purple-600 等
+  - 間距：space-x-6 → space-x-4 / space-x-8 等
+  - Logo 大小：h-12 lg:h-16 → h-10 lg:h-14 等
+-->
+
+        <!-- Header -->
+        <header
+            id="header"
+            class="fixed top-0 left-0 right-0 z-50 bg-white shadow-md transition-all duration-300"
+        >
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+                <div class="flex items-center justify-between py-3 md:py-4">
+                    <!-- Logo -->
+                    <a href="/" class="flex items-center">
+                        <div
+                            class="text-xl md:text-2xl font-bold text-gray-800"
+                        >
+                            LOGO
+                        </div>
+                    </a>
+
+                    <!-- 桌面版導覽選單 -->
+                    <nav
+                        class="hidden md:flex items-center space-x-6 lg:space-x-8"
+                    >
+                        <a
+                            href="/about.html"
+                            class="text-gray-800 hover:text-blue-600 text-base lg:text-lg font-medium transition-colors duration-200"
+                        >
+                            關於我們
+                        </a>
+                        <a
+                            href="/services.html"
+                            class="text-gray-800 hover:text-blue-600 text-base lg:text-lg font-medium transition-colors duration-200"
+                        >
+                            服務項目
+                        </a>
+                        <a
+                            href="/portfolio.html"
+                            class="text-gray-800 hover:text-blue-600 text-base lg:text-lg font-medium transition-colors duration-200"
+                        >
+                            作品集
+                        </a>
+                        <a
+                            href="/news.html"
+                            class="text-gray-800 hover:text-blue-600 text-base lg:text-lg font-medium transition-colors duration-200"
+                        >
+                            最新消息
+                        </a>
+                        <a
+                            href="/contact.html"
+                            class="text-gray-800 hover:text-blue-600 text-base lg:text-lg font-medium transition-colors duration-200"
+                        >
+                            聯絡我們
+                        </a>
+                    </nav>
+
+                    <!-- 手機版選單按鈕 -->
+                    <button
+                        id="mobile-menu-button"
+                        class="md:hidden p-2 text-gray-800 hover:text-blue-600 transition-colors duration-200"
+                        aria-label="開啟選單"
+                    >
+                        <svg
+                            class="w-6 h-6"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"
+                            ></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 背景遮罩 -->
+        <div
+            id="mobile-menu-backdrop"
+            class="fixed inset-0 bg-black bg-opacity-50 z-40 invisible opacity-0 transition-all duration-300"
+        ></div>
+
+        <!-- 手機版側邊選單 -->
+        <div
+            id="mobile-menu"
+            class="fixed right-0 top-0 bottom-0 w-full sm:w-80 bg-white z-50 transform translate-x-full transition-transform duration-300 overflow-y-auto"
+        >
+            <!-- 選單標題與關閉按鈕 -->
+            <div class="flex items-center justify-between p-4 border-b">
+                <h2 class="text-lg font-semibold text-neutral-800">選單</h2>
+                <button
+                    id="close-menu-button"
+                    class="p-2 text-neutral-600 hover:text-neutral-800 transition-colors"
+                    aria-label="關閉選單"
+                >
+                    <svg
+                        class="w-6 h-6"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12"
+                        ></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 選單項目 -->
+            <nav class="flex flex-col p-6 space-y-2">
+                <a
+                    href="/about.html"
+                    class="text-gray-800 hover:text-blue-600 hover:bg-gray-50 transition-colors duration-200 font-medium py-3 px-4 rounded-lg"
+                >
+                    關於我們
+                </a>
+                <a
+                    href="/services.html"
+                    class="text-gray-800 hover:text-blue-600 hover:bg-gray-50 transition-colors duration-200 font-medium py-3 px-4 rounded-lg"
+                >
+                    服務項目
+                </a>
+                <a
+                    href="/portfolio.html"
+                    class="text-gray-800 hover:text-blue-600 hover:bg-gray-50 transition-colors duration-200 font-medium py-3 px-4 rounded-lg"
+                >
+                    作品集
+                </a>
+                <a
+                    href="/news.html"
+                    class="text-gray-800 hover:text-blue-600 hover:bg-gray-50 transition-colors duration-200 font-medium py-3 px-4 rounded-lg"
+                >
+                    最新消息
+                </a>
+                <a
+                    href="/contact.html"
+                    class="text-gray-800 hover:text-blue-600 hover:bg-gray-50 transition-colors duration-200 font-medium py-3 px-4 rounded-lg"
+                >
+                    聯絡我們
+                </a>
+            </nav>
+        </div>
+
+        <!-- JavaScript -->
+        <script>
+            // 手機版選單功能
+            const menuButton = document.getElementById("mobile-menu-button");
+            const menu = document.getElementById("mobile-menu");
+            const closeButton = document.getElementById("close-menu-button");
+            const backdrop = document.getElementById("mobile-menu-backdrop");
+
+            function openMenu() {
+                menu.classList.remove("translate-x-full");
+                menu.classList.add("translate-x-0");
+                backdrop.classList.remove("invisible", "opacity-0");
+                backdrop.classList.add("visible", "opacity-100");
+                document.body.style.overflow = "hidden";
+            }
+
+            function closeMenu() {
+                menu.classList.remove("translate-x-0");
+                menu.classList.add("translate-x-full");
+                backdrop.classList.remove("visible", "opacity-100");
+                backdrop.classList.add("invisible", "opacity-0");
+                document.body.style.overflow = "";
+            }
+
+            menuButton.addEventListener("click", openMenu);
+            closeButton.addEventListener("click", closeMenu);
+            backdrop.addEventListener("click", closeMenu);
+
+            // ESC 鍵關閉
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeMenu();
+            });
+        </script>
+    </body>
+</html>

@@ -1,6 +1,24 @@
+/* Google Fonts - Noto Sans TC */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap");
+
+/* Google Fonts - Outfit */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* 全域字體設定 */
+@layer base {
+    body {
+        @apply font-sans;
+    }
+
+    /* 英文專用 */
+    .font-en {
+        @apply font-outfit;
+    }
+}
 
 /* 以下為自訂樣式 */
 @layer components {

@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="zh-TW">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Header 導覽列展示 | UI 元件庫</title>
+
+        <!-- Tailwind CSS -->
+        <script src="https://cdn.tailwindcss.com"></script>
+
+        <style>
+            /* 每個 header 區塊樣式 */
+            .header-section {
+                margin-bottom: 4rem;
+                background: white;
+                border-radius: 1rem;
+                overflow: visible;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }
+
+            .header-info {
+                background: #c39b79;
+                color: white;
+                padding: 1.5rem 2rem;
+                border-radius: 0.5rem 0.5rem 0 0;
+            }
+
+            .view-toggle {
+                display: inline-flex;
+                background: white;
+                border-radius: 0.5rem;
+                padding: 0.25rem;
+                gap: 0.25rem;
+            }
+
+            .view-toggle button {
+                padding: 0.5rem 1rem;
+                border-radius: 0.375rem;
+                font-weight: 500;
+                font-size: 0.875rem;
+                transition: all 0.2s;
+                border: none;
+                background: transparent;
+                color: #6b7280;
+                cursor: pointer;
+            }
+
+            .view-toggle button.active {
+                background: #c39b79;
+                color: white;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            }
+
+            .code-container {
+                position: relative;
+                background: #1e293b;
+                border-radius: 0.5rem;
+                overflow: hidden;
+            }
+
+            .code-container pre {
+                margin: 0;
+                padding: 1.5rem;
+                overflow-x: auto;
+                color: #e2e8f0;
+                font-size: 0.875rem;
+                line-height: 1.6;
+            }
+
+            .copy-code-btn {
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+                padding: 0.5rem 1rem;
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 0.375rem;
+                font-size: 0.875rem;
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+
+            .copy-code-btn:hover {
+                background: rgba(255, 255, 255, 0.2);
+            }
+
+            .copy-code-btn.copied {
+                background: #c39b79;
+                border-color: #c39b79;
+            }
+
+            .header-preview {
+                position: relative;
+                background: #f9fafb;
+                padding: 2rem;
+                border-radius: 0 0 1rem 1rem;
+            }
+
+            .preview-outer {
+                position: relative;
+                display: flex;
+                align-items: flex-start;
+                justify-content: center;
+                gap: 16px;
+                width: 100%;
+            }
+
+            .view-container {
+                display: flex;
+                width: 100%;
+            }
+
+            .view-container.code-container {
+                display: block;
+            }
+
+            .preview-wrapper {
+                position: relative;
+                background: white;
+                border: 2px solid #e5e7eb;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                overflow: visible;
+                transition: max-width 0.3s ease;
+                flex-shrink: 0;
+                flex-grow: 0;
+                width: auto;
+            }
+
+            .preview-wrapper.dragging {
+                border-color: #c39b79;
+                box-shadow: 0 8px 16px rgba(195, 155, 121, 0.3);
+                transition: none !important;
+                will-change: max-width;
+            }
+
+            .preview-content {
+                overflow: hidden;
+                width: 100%;
+            }
+
+            body.is-resizing * {
+                cursor: ew-resize !important;
+                user-select: none !important;
+            }
+
+            body.is-resizing iframe {
+                pointer-events: none !important;
+            }
+
+            .resize-handle {
+                position: relative;
+                width: 32px;
+                min-height: 100px;
+                cursor: ew-resize;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: transparent;
+                flex-shrink: 0;
+            }
+
+            .resize-handle::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                width: 4px;
+                background: #c39b79;
+                border-radius: 2px;
+                opacity: 0.6;
+                transition: all 0.2s;
+            }
+
+            .resize-handle:hover::before,
+            .resize-handle.dragging::before {
+                opacity: 1;
+                width: 6px;
+                box-shadow: 0 0 10px rgba(195, 155, 121, 0.5);
+            }
+
+            .resize-handle::after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 2px;
+                height: 32px;
+                background: repeating-linear-gradient(
+                    to bottom,
+                    #c39b79 0,
+                    #c39b79 3px,
+                    transparent 3px,
+                    transparent 8px
+                );
+                pointer-events: none;
+            }
+
+            .width-label {
+                position: absolute;
+                top: -30px;
+                right: 0;
+                background: rgba(59, 130, 246, 0.9);
+                color: white;
+                padding: 0.25rem 0.5rem;
+                border-radius: 0.25rem;
+                font-size: 0.75rem;
+                font-family: monospace;
+                opacity: 0;
+                transition: opacity 0.2s;
+                pointer-events: none;
+                white-space: nowrap;
+            }
+
+            .preview-wrapper.dragging .width-label,
+            .preview-wrapper:hover .width-label {
+                opacity: 1;
+            }
+                box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            }
+
+            .resize-handle::after {
+                content: "⋮⋮";
+                position: absolute;
+                font-size: 1.5rem;
+                color: white;
+                text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+                letter-spacing: -4px;
+                pointer-events: none;
+            }
+
+            .device-controls {
+                margin-bottom: 1.5rem;
+                padding: 1rem;
+                background: white;
+                border-radius: 0.5rem;
+                border: 1px solid #e5e7eb;
+            }
+
+            .device-btn {
+                padding: 0.5rem;
+                background: white;
+                border: 1px solid #e5e7eb;
+                border-radius: 0.375rem;
+                font-size: 1.25rem;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+            .device-btn:hover {
+                background: #f3f4f6;
+                border-color: #d1d5db;
+                transform: translateY(-2px);
+            }
+
+            .device-btn.active {
+                background: #c39b79;
+                color: white;
+                border-color: #c39b79;
+            }
+
+            .width-indicator {
+                position: fixed;
+                bottom: 2rem;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0, 0, 0, 0.9);
+                color: white;
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.75rem;
+                font-family: monospace;
+                font-size: 1.125rem;
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity 0.3s;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                z-index: 10000;
+            }
+
+            .width-indicator.visible {
+                opacity: 1;
+            }
+
+            .width-indicator .breakpoint-hint {
+                display: block;
+                font-size: 0.75rem;
+                color: #93c5fd;
+                margin-top: 0.25rem;
+                text-align: center;
+            }
+
+            .badge {
+                display: inline-block;
+                padding: 0.25rem 0.75rem;
+                font-size: 0.75rem;
+                font-weight: 500;
+                border-radius: 9999px;
+            }
+
+            .action-buttons {
+                position: sticky;
+                top: 0;
+                z-index: 50;
+                background: white;
+                border-bottom: 1px solid #e5e7eb;
+                padding: 1rem 0;
+            }
+
+            .copy-button {
+                transition: all 0.2s;
+            }
+
+            .copy-button:hover {
+                transform: translateY(-2px);
+            }
+        </style>
+    </head>
+    <body class="bg-gray-50">
+        <!-- 頂部導覽 -->
+        <div class="action-buttons">
+            <div
+                class="max-w-7xl mx-auto px-4 flex items-center justify-between"
+            >
+                <div>
+                    <a
+                        href="../../index.html"
+                        class="text-gray-600 hover:text-gray-900 flex items-center gap-2"
+                    >
+                        <svg
+                            class="w-5 h-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                            />
+                        </svg>
+                        返回元件庫
+                    </a>
+                </div>
+                <div class="flex gap-3">
+                    <a
+                        href="./README.md"
+                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                    >
+                        📖 完整文件
+                    </a>
+                    <a
+                        href="./color-schemes.md"
+                        class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium"
+                    >
+                        🎨 配色速查表
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主標題 -->
+        <div class="text-white py-16" style="background: #e9cab1">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <h1
+                    class="text-4xl md:text-5xl font-bold mb-4"
+                    style="color: #4a3f35"
+                >
+                    Header 導覽列元件
+                </h1>
+            </div>
+        </div>
+
+        <!-- 元件展示區 -->
+        <div class="max-w-7xl mx-auto px-4 py-16">
+            <!-- 1. 基礎 Header -->
+            <div class="header-section">
+                <div class="header-info">
+                    <h2 class="text-2xl font-bold">基礎 Header</h2>
+                </div>
+                <div class="header-preview">
+                    <!-- 控制按鈕區 -->
+                    <div class="flex items-center justify-between mb-4">
+                        <!-- Code/Preview 切換 -->
+                        <div class="view-toggle">
+                            <button
+                                onclick="switchView('preview1', 'preview')"
+                                class="active"
+                                data-view="preview"
+                                data-preview="preview1"
+                            >
+                                <svg
+                                    class="inline-block w-4 h-4 mr-1"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                    />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                    />
+                                </svg>
+                                Preview
+                            </button>
+                            <button
+                                onclick="switchView('preview1', 'code')"
+                                data-view="code"
+                                data-preview="preview1"
+                            >
+                                <svg
+                                    class="inline-block w-4 h-4 mr-1"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+                                    />
+                                </svg>
+                                Code
+                            </button>
+                        </div>
+
+                        <!-- 裝置尺寸按鈕 -->
+                        <div class="flex items-center gap-2">
+                            <button
+                                onclick="setWidth('preview1', 1920)"
+                                class="device-btn"
+                                data-preview="preview1"
+                                data-width="1920"
+                                title="Desktop"
+                            >
+                                <svg
+                                    class="w-5 h-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                onclick="setWidth('preview1', 1366)"
+                                class="device-btn active"
+                                data-preview="preview1"
+                                data-width="1366"
+                                title="Laptop"
+                            >
+                                <svg
+                                    class="w-5 h-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                onclick="setWidth('preview1', 1024)"
+                                class="device-btn"
+                                data-preview="preview1"
+                                data-width="1024"
+                                title="Tablet"
+                            >
+                                <svg
+                                    class="w-5 h-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                onclick="setWidth('preview1', 768)"
+                                class="device-btn"
+                                data-preview="preview1"
+                                data-width="768"
+                                title="Mobile Large"
+                            >
+                                <svg
+                                    class="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                onclick="setWidth('preview1', 375)"
+                                class="device-btn"
+                                data-preview="preview1"
+                                data-width="375"
+                                title="Mobile"
+                            >
+                                <svg
+                                    class="w-3 h-3"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 預覽/程式碼容器 -->
+                    <div class="preview-outer">
+                        <!-- Preview 視圖 -->
+                        <div id="preview1-view" class="view-container">
+                            <div
+                                id="preview1"
+                                class="preview-wrapper"
+                                style="width: 1366px; max-width: 1366px"
+                            >
+                                <div class="width-label" id="label1">
+                                    1366px
+                                </div>
+                                <div class="preview-content">
+                                    <iframe
+                                        src="./header-basic.html"
+                                        class="w-full"
+                                        style="height: 600px; border: 0"
+                                        title="基礎 Header 預覽"
+                                    ></iframe>
+                                </div>
+                            </div>
+                            <div
+                                class="resize-handle"
+                                data-preview="preview1"
+                                title="拖曳調整寬度"
+                            ></div>
+                        </div>
+
+                        <!-- Code 視圖 -->
+                        <div
+                            id="preview1-code"
+                            class="view-container code-container"
+                            style="display: none"
+                        >
+                            <button
+                                class="copy-code-btn"
+                                onclick="copyCode('preview1', event)"
+                            >
+                                <svg
+                                    class="inline-block w-4 h-4 mr-1"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                                    />
+                                </svg>
+                                複製
+                            </button>
+                            <pre id="preview1-code-content"><code></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. 下拉選單 Header -->
+            <div class="header-section">
+                <div class="header-info">
+                    <h2 class="text-2xl font-bold">下拉選單 Header</h2>
+                </div>
+                <div class="header-preview">
+                    <!-- 控制按鈕區 -->
+                    <div class="flex items-center justify-between mb-4">
+                        <!-- Code/Preview 切換 -->
+                        <div class="view-toggle">
+                            <button
+                                onclick="switchView('preview2', 'preview')"
+                                class="active"
+                                data-view="preview"
+                                data-preview="preview2"
+                            >
+                                <svg
+                                    class="inline-block w-4 h-4 mr-1"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                    />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                    />
+                                </svg>
+                                Preview
+                            </button>
+                            <button
+                                onclick="switchView('preview2', 'code')"
+                                data-view="code"
+                                data-preview="preview2"
+                            >
+                                <svg
+                                    class="inline-block w-4 h-4 mr-1"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+                                    />
+                                </svg>
+                                Code
+                            </button>
+                        </div>
+
+                        <!-- 裝置尺寸按鈕 -->
+                        <div class="flex items-center gap-2">
+                            <button
+                                onclick="setWidth('preview2', 1920)"
+                                class="device-btn"
+                                data-preview="preview2"
+                                data-width="1920"
+                                title="Desktop"
+                            >
+                                <svg
+                                    class="w-5 h-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                onclick="setWidth('preview2', 1366)"
+                                class="device-btn active"
+                                data-preview="preview2"
+                                data-width="1366"
+                                title="Laptop"
+                            >
+                                <svg
+                                    class="w-5 h-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                onclick="setWidth('preview2', 1024)"
+                                class="device-btn"
+                                data-preview="preview2"
+                                data-width="1024"
+                                title="Tablet"
+                            >
+                                <svg
+                                    class="w-5 h-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                onclick="setWidth('preview2', 768)"
+                                class="device-btn"
+                                data-preview="preview2"
+                                data-width="768"
+                                title="Mobile Large"
+                            >
+                                <svg
+                                    class="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                onclick="setWidth('preview2', 375)"
+                                class="device-btn"
+                                data-preview="preview2"
+                                data-width="375"
+                                title="Mobile"
+                            >
+                                <svg
+                                    class="w-3 h-3"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 預覽/程式碼容器 -->
+                    <div class="preview-outer">
+                        <!-- Preview 視圖 -->
+                        <div id="preview2-view" class="view-container">
+                            <div
+                                id="preview2"
+                                class="preview-wrapper"
+                                style="width: 1366px; max-width: 1366px"
+                            >
+                                <div class="width-label" id="label2">
+                                    1366px
+                                </div>
+                                <div class="preview-content">
+                                    <iframe
+                                        src="./header-dropdown.html"
+                                        class="w-full"
+                                        style="height: 600px; border: 0"
+                                        title="下拉選單 Header 預覽"
+                                    ></iframe>
+                                </div>
+                            </div>
+                            <div
+                                class="resize-handle"
+                                data-preview="preview2"
+                                title="拖曳調整寬度"
+                            ></div>
+                        </div>
+
+                        <!-- Code 視圖 -->
+                        <div
+                            id="preview2-code"
+                            class="view-container code-container"
+                            style="display: none"
+                        >
+                            <button
+                                class="copy-code-btn"
+                                onclick="copyCode('preview2', event)"
+                            >
+                                <svg
+                                    class="inline-block w-4 h-4 mr-1"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                                    />
+                                </svg>
+                                複製
+                            </button>
+                            <pre id="preview2-code-content"><code></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 透明背景 Header -->
+            <div class="header-section">
+                <div class="header-info">
+                    <h2 class="text-2xl font-bold">透明背景 Header</h2>
+                </div>
+                <div class="header-preview">
+                    <!-- 控制按鈕區 -->
+                    <div class="flex items-center justify-between mb-4">
+                        <!-- Code/Preview 切換 -->
+                        <div class="view-toggle">
+                            <button
+                                onclick="switchView('preview3', 'preview')"
+                                class="active"
+                                data-view="preview"
+                                data-preview="preview3"
+                            >
+                                <svg
+                                    class="inline-block w-4 h-4 mr-1"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                    />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                    />
+                                </svg>
+                                Preview
+                            </button>
+                            <button
+                                onclick="switchView('preview3', 'code')"
+                                data-view="code"
+                                data-preview="preview3"
+                            >
+                                <svg
+                                    class="inline-block w-4 h-4 mr-1"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+                                    />
+                                </svg>
+                                Code
+                            </button>
+                        </div>
+
+                        <!-- 裝置尺寸按鈕 -->
+                        <div class="flex items-center gap-2">
+                            <button
+                                onclick="setWidth('preview3', 1920)"
+                                class="device-btn"
+                                data-preview="preview3"
+                                data-width="1920"
+                                title="Desktop"
+                            >
+                                <svg
+                                    class="w-5 h-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                onclick="setWidth('preview3', 1366)"
+                                class="device-btn active"
+                                data-preview="preview3"
+                                data-width="1366"
+                                title="Laptop"
+                            >
+                                <svg
+                                    class="w-5 h-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                onclick="setWidth('preview3', 1024)"
+                                class="device-btn"
+                                data-preview="preview3"
+                                data-width="1024"
+                                title="Tablet"
+                            >
+                                <svg
+                                    class="w-5 h-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                onclick="setWidth('preview3', 768)"
+                                class="device-btn"
+                                data-preview="preview3"
+                                data-width="768"
+                                title="Mobile Large"
+                            >
+                                <svg
+                                    class="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                onclick="setWidth('preview3', 375)"
+                                class="device-btn"
+                                data-preview="preview3"
+                                data-width="375"
+                                title="Mobile"
+                            >
+                                <svg
+                                    class="w-3 h-3"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 預覽/程式碼容器 -->
+                    <div class="preview-outer">
+                        <!-- Preview 視圖 -->
+                        <div id="preview3-view" class="view-container">
+                            <div
+                                id="preview3"
+                                class="preview-wrapper"
+                                style="width: 1366px; max-width: 1366px"
+                            >
+                                <div class="width-label" id="label3">
+                                    1366px
+                                </div>
+                                <div class="preview-content">
+                                    <iframe
+                                        src="./header-transparent.html"
+                                        class="w-full"
+                                        style="height: 800px; border: 0"
+                                        title="透明背景 Header 預覽"
+                                    ></iframe>
+                                </div>
+                            </div>
+                            <div
+                                class="resize-handle"
+                                data-preview="preview3"
+                                title="拖曳調整寬度"
+                            ></div>
+                        </div>
+
+                        <!-- Code 視圖 -->
+                        <div
+                            id="preview3-code"
+                            class="view-container code-container"
+                            style="display: none"
+                        >
+                            <button
+                                class="copy-code-btn"
+                                onclick="copyCode('preview3', event)"
+                            >
+                                <svg
+                                    class="inline-block w-4 h-4 mr-1"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                                    />
+                                </svg>
+                                複製
+                            </button>
+                            <pre id="preview3-code-content"><code></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="py-12 bg-gray-900 text-gray-400 mt-16">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <p class="mb-2">UI Component Library © 2026</p>
+                <p class="text-sm">
+                    Built with HTML + Tailwind CSS + JavaScript
+                </p>
+                <div class="mt-4">
+                    <a
+                        href="../../index.html"
+                        class="text-blue-400 hover:text-blue-300 underline"
+                        >返回元件庫首頁</a
+                    >
+                </div>
+            </div>
+        </footer>
+
+        <!-- JavaScript -->
+        <script>
+            // HTML 程式碼映射（每個 header 的 HTML 檔案路徑）
+            const codeFiles = {
+                preview1: "./header-basic.html",
+                preview2: "./header-dropdown.html",
+                preview3: "./header-transparent.html",
+            };
+
+            // Code/Preview 切換
+            function switchView(previewId, view) {
+                const viewContainer = document.getElementById(
+                    `${previewId}-view`,
+                );
+                const codeContainer = document.getElementById(
+                    `${previewId}-code`,
+                );
+                const buttons = document.querySelectorAll(
+                    `[data-preview="${previewId}"][data-view]`,
+                );
+
+                // 切換按鈕樣式
+                buttons.forEach((btn) => {
+                    if (btn.dataset.view === view) {
+                        btn.classList.add("active");
+                    } else {
+                        btn.classList.remove("active");
+                    }
+                });
+
+                // 切換視圖
+                if (view === "code") {
+                    viewContainer.style.display = "none";
+                    codeContainer.style.display = "block";
+                    loadCode(previewId);
+                } else {
+                    viewContainer.style.display = "flex";
+                    codeContainer.style.display = "none";
+                }
+            }
+
+            // 載入程式碼
+            async function loadCode(previewId) {
+                const codeContent = document.getElementById(
+                    `${previewId}-code-content`,
+                );
+                const filePath = codeFiles[previewId];
+
+                if (!codeContent.querySelector("code").textContent) {
+                    try {
+                        const response = await fetch(filePath);
+                        const html = await response.text();
+
+                        // 提取 body 標籤內的內容
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, "text/html");
+                        const bodyContent = doc.body.innerHTML;
+
+                        // 移除前後空白並格式化
+                        const code = bodyContent.trim();
+                        codeContent.querySelector("code").textContent = code;
+                    } catch (error) {
+                        codeContent.querySelector("code").textContent =
+                            "// 無法載入程式碼";
+                    }
+                }
+            }
+
+            // 複製程式碼
+            async function copyCode(previewId, event) {
+                const codeContent = document.getElementById(
+                    `${previewId}-code-content`,
+                );
+                const code = codeContent.querySelector("code").textContent;
+                const btn = event
+                    ? event.currentTarget
+                    : window.event.currentTarget;
+
+                try {
+                    await navigator.clipboard.writeText(code);
+                    btn.classList.add("copied");
+                    btn.innerHTML = `
+                        <svg class="inline-block w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        已複製
+                    `;
+
+                    setTimeout(() => {
+                        btn.classList.remove("copied");
+                        btn.innerHTML = `
+                            <svg class="inline-block w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            複製
+                        `;
+                    }, 2000);
+                } catch (error) {
+                    alert("複製失敗");
+                }
+            }
+
+            // ========== 響應式寬度控制 ==========
+
+            let currentDragging = null;
+            let startX = 0;
+            let startWidth = 0;
+            let containerStartLeft = 0; // 記錄容器起始左邊緣位置
+
+            // 設定預覽寬度
+            function setWidth(previewId, width) {
+                const container = document.getElementById(previewId);
+                const label = document.getElementById(
+                    previewId.replace("preview", "label"),
+                );
+                const maxWidth = window.innerWidth - 100;
+                const finalWidth = Math.min(width, maxWidth);
+
+                container.style.width = finalWidth + "px";
+                container.style.maxWidth = finalWidth + "px";
+                if (label) {
+                    label.textContent = Math.round(finalWidth) + "px";
+                }
+                updateWidthIndicator(finalWidth);
+
+                // 更新按鈕狀態
+                document
+                    .querySelectorAll(`[data-preview="${previewId}"]`)
+                    .forEach((btn) => {
+                        if (btn.classList.contains("device-btn")) {
+                            const btnWidth = parseInt(
+                                btn.getAttribute("data-width"),
+                            );
+                            if (btnWidth === width) {
+                                btn.classList.add("active");
+                            } else {
+                                btn.classList.remove("active");
+                            }
+                        }
+                    });
+            }
+
+            // 顯示寬度指示器
+            function updateWidthIndicator(width) {
+                let indicator = document.getElementById("widthIndicator");
+
+                if (!indicator) {
+                    indicator = document.createElement("div");
+                    indicator.id = "widthIndicator";
+                    indicator.className = "width-indicator";
+                    document.body.appendChild(indicator);
+                }
+
+                // 判斷 Tailwind 斷點
+                let breakpoint = "";
+                if (width < 640) {
+                    breakpoint =
+                        '<span class="breakpoint-hint">Mobile (< sm)</span>';
+                } else if (width >= 640 && width < 768) {
+                    breakpoint =
+                        '<span class="breakpoint-hint">Tailwind sm (640px+)</span>';
+                } else if (width >= 768 && width < 1024) {
+                    breakpoint =
+                        '<span class="breakpoint-hint">Tailwind md (768px+)</span>';
+                } else if (width >= 1024 && width < 1280) {
+                    breakpoint =
+                        '<span class="breakpoint-hint">Tailwind lg (1024px+)</span>';
+                } else if (width >= 1280 && width < 1536) {
+                    breakpoint =
+                        '<span class="breakpoint-hint">Tailwind xl (1280px+)</span>';
+                } else {
+                    breakpoint =
+                        '<span class="breakpoint-hint">Tailwind 2xl (1536px+)</span>';
+                }
+
+                indicator.innerHTML = `<strong>${width}px</strong>${breakpoint}`;
+                indicator.classList.add("visible");
+
+                // 5 秒後自動隱藏
+                clearTimeout(window.widthIndicatorTimeout);
+                window.widthIndicatorTimeout = setTimeout(() => {
+                    indicator.classList.remove("visible");
+                }, 5000);
+            }
+
+            // 拖曳功能
+            document.addEventListener("DOMContentLoaded", () => {
+                const handles = document.querySelectorAll(".resize-handle");
+
+                handles.forEach((handle) => {
+                    handle.addEventListener("mousedown", (e) => {
+                        const previewId = handle.getAttribute("data-preview");
+                        const container = document.getElementById(previewId);
+                        const rect = container.getBoundingClientRect();
+
+                        currentDragging = previewId;
+                        startX = e.clientX;
+                        startWidth = rect.width;
+                        containerStartLeft = rect.left; // 記錄容器左邊緣位置
+
+                        handle.classList.add("dragging");
+                        container.classList.add("dragging");
+                        document.body.classList.add("is-resizing");
+
+                        e.preventDefault();
+                        e.stopPropagation();
+
+                        // 顯示初始寬度
+                        const label = document.getElementById(
+                            previewId.replace("preview", "label"),
+                        );
+                        if (label) {
+                            label.textContent = Math.round(startWidth) + "px";
+                        }
+                        updateWidthIndicator(startWidth);
+                    });
+                });
+
+                document.addEventListener("mousemove", (e) => {
+                    if (!currentDragging) return;
+
+                    e.preventDefault();
+
+                    const container = document.getElementById(currentDragging);
+                    const label = document.getElementById(
+                        currentDragging.replace("preview", "label"),
+                    );
+
+                    // 計算新寬度：滑鼠當前位置 - 滑鼠起始位置 = 位移量
+                    const deltaX = e.clientX - startX;
+                    const newWidth = startWidth + deltaX;
+
+                    // 限制最小和最大寬度
+                    const minWidth = 320;
+                    const maxWidth = window.innerWidth - 100;
+                    const finalWidth = Math.max(
+                        minWidth,
+                        Math.min(newWidth, maxWidth),
+                    );
+
+                    // 同時設置 width 和 max-width 確保在 flex 布局中生效
+                    container.style.width = finalWidth + "px";
+                    container.style.maxWidth = finalWidth + "px";
+
+                    // 更新標籤顯示
+                    if (label) {
+                        label.textContent = Math.round(finalWidth) + "px";
+                    }
+                    updateWidthIndicator(finalWidth);
+
+                    // 移除所有按鈕的 active 狀態
+                    document
+                        .querySelectorAll(
+                            `[data-preview="${currentDragging}"].device-btn`,
+                        )
+                        .forEach((btn) => {
+                            btn.classList.remove("active");
+                        });
+                });
+
+                document.addEventListener("mouseup", () => {
+                    if (currentDragging) {
+                        const container =
+                            document.getElementById(currentDragging);
+                        const handle = document.querySelector(
+                            `[data-preview="${currentDragging}"].resize-handle`,
+                        );
+
+                        if (handle) {
+                            handle.classList.remove("dragging");
+                        }
+                        container.classList.remove("dragging");
+                        document.body.classList.remove("is-resizing");
+                        currentDragging = null;
+                    }
+                });
+
+                // 處理滑鼠離開視窗的情況
+                document.addEventListener("mouseleave", () => {
+                    if (currentDragging) {
+                        const container =
+                            document.getElementById(currentDragging);
+                        const handle = document.querySelector(
+                            `[data-preview="${currentDragging}"].resize-handle`,
+                        );
+
+                        if (handle) {
+                            handle.classList.remove("dragging");
+                        }
+                        container.classList.remove("dragging");
+                        document.body.classList.remove("is-resizing");
+                        currentDragging = null;
+                    }
+                });
+            });
+        </script>
+    </body>
+</html>

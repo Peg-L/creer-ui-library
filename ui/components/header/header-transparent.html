@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>透明背景 Header 元件</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+
+<!-- 
+  透明背景 Header 元件 - 彈性版
+  包含：Logo、導覽選單、手機版漢堡選單、滾動變色效果
+  RWD：手機版使用側邊滑出選單
+  特色：初始透明背景 + 白色文字，滾動後變實色背景 + 深色文字
+
+  🎨 適合：有大型 Banner/Hero 的頁面
+  ⚡ 可調整：滾動閾值在 JavaScript 中修改（預設 100px）
+-->
+
+<!-- Header -->
+<header 
+  id="header" 
+  class="fixed top-0 left-0 right-0 z-50 bg-transparent transition-all duration-300"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+    <div class="flex items-center justify-between py-3 md:py-4">
+      
+      <!-- Logo -->
+      <a href="/" class="flex items-center">
+        <div class="nav-link text-xl md:text-2xl font-bold text-white">
+          LOGO
+        </div>
+      </a>
+
+      <!-- 桌面版導覽選單 -->
+      <nav class="hidden md:flex items-center space-x-6 lg:space-x-8">
+        <a href="/about.html" class="
+          nav-link
+          text-white hover:text-blue-200
+          text-base lg:text-lg
+          font-medium
+          transition-colors duration-200
+        ">
+          關於我們
+        </a>
+        <a href="/services.html" class="
+          nav-link
+          text-white hover:text-blue-200
+          text-base lg:text-lg
+          font-medium
+          transition-colors duration-200
+        ">
+          服務項目
+        </a>
+        <a href="/portfolio.html" class="
+          nav-link
+          text-white hover:text-blue-200
+          text-base lg:text-lg
+          font-medium
+          transition-colors duration-200
+        ">
+          作品集
+        </a>
+        <a href="/news.html" class="
+          nav-link
+          text-white hover:text-blue-200
+          text-base lg:text-lg
+          font-medium
+          transition-colors duration-200
+        ">
+          最新消息
+        </a>
+        <a href="/contact.html" class="
+          nav-link
+          text-white hover:text-blue-200
+          text-base lg:text-lg
+          font-medium
+          transition-colors duration-200
+        ">
+          聯絡我們
+        </a>
+      </nav>
+
+      <!-- 手機版選單按鈕 -->
+      <button 
+        id="mobile-menu-button" 
+        class="
+          menu-btn
+          md:hidden p-2
+          text-white hover:text-blue-200
+          transition-colors duration-200
+        "
+        aria-label="開啟選單"6 space-y-2">
+    <a href="/about.html" class="
+      text-gray-800 hover:text-blue-600 hover:bg-gray-50
+      transition-colors duration-200
+      font-medium py-3 px-4 rounded-lg
+    ">
+      關於我們
+    </a>
+    <a href="/services.html" class="
+      text-gray-800 hover:text-blue-600 hover:bg-gray-50
+      transition-colors duration-200
+      font-medium py-3 px-4 rounded-lg
+    ">
+      服務項目
+    </a>
+    <a href="/portfolio.html" class="
+      text-gray-800 hover:text-blue-600 hover:bg-gray-50
+      transition-colors duration-200
+      font-medium py-3 px-4 rounded-lg
+    ">
+      作品集
+    </a>
+    <a href="/news.html" class="
+      text-gray-800 hover:text-blue-600 hover:bg-gray-50
+      transition-colors duration-200
+      font-medium py-3 px-4 rounded-lg
+    ">
+      最新消息
+    </a>
+    <a href="/contact.html" class="
+      text-gray-800 hover:text-blue-600 hover:bg-gray-50
+      transition-colors duration-200
+      font-medium py-3 px-4 rounded-lg
+    ">
+      聯絡我們
+    </a>
+  </nav>
+</div>
+
+<!-- Hero Section（展示透明效果） -->
+<div class="relative h-screen bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600">
+  <div class="absolute inset-0 flex items-center justify-center">
+  </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+  // 手機版選單功能
+  const menuButton = document.getElementById('mobile-menu-button');
+  const menu = document.getElementById('mobile-menu');
+  const closeButton = document.getElementById('close-menu-button');
+  const backdrop = document.getElementById('mobile-menu-backdrop');
+
+  function openMenu() {
+    menu.classList.remove('translate-x-full');
+    menu.classList.add('translate-x-0');
+    backdrop.classList.remove('invisible', 'opacity-0');
+    backdrop.classList.add('visible', 'opacity-100');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMenu() {
+    menu.classList.remove('translate-x-0');
+    menu.classList.add('translate-x-full');
+    backdrop.classList.remove('visible', 'opacity-100');
+    backdrop.classList.add('invisible', 'opacity-0');
+    document.body.style.overflow = '';
+  }
+
+  menuButton.addEventListener('click', openMenu);
+  closeButton.addEventListener('click', closeMenu);
+  backdrop.addEventListener('click', closeMenu);
+
+  // ESC 鍵關閉
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenu();
+  });
+
+  // 滾動變色效果
+  const header = document.getElementById('header');
+  const navLinks = header.querySelectorAll('.nav-link');
+  const menuBtn = header.querySelector('.menu-btn');
+  const logoElement = header.querySelector('a > div');
+
+  window.addEventListener('scroll', function() {
+    if (window.scrollY > 100) {
+      // 滾動後：白色背景 + 陰影 + 深色文字
+      header.style.backgroundColor = 'white';
+      header.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+      
+      navLinks.forEach(link => {
+        link.classList.remove('text-white', 'hover:text-blue-200');
+        link.classList.add('text-gray-800', 'hover:text-blue-600');
+      });
+      
+      if (menuBtn) {
+        menuBtn.classList.remove('text-white', 'hover:text-blue-200');
+        menuBtn.classList.add('text-gray-800', 'hover:text-blue-600');
+      }
+
+      if (logoElement) {
+        logoElement.classList.remove('text-white');
+        logoElement.classList.add('text-gray-800');
+      }
+    } else {
+      // 初始：透明背景 + 白色文字
+      header.style.backgroundColor = 'transparent';
+      header.style.boxShadow = 'none';
+      
+      navLinks.forEach(link => {
+        link.classList.remove('text-gray-800', 'hover:text-blue-600');
+        link.classList.add('text-white', 'hover:text-blue-200');
+      });
+      
+      if (menuBtn) {
+        menuBtn.classList.remove('text-gray-800', 'hover:text-blue-600');
+        menuBtn.classList.add('text-white', 'hover:text-blue-200');
+      }
+
+      if (logoElement) {
+        logoElement.classList.remove('text-gray-800');
+        logoElement.classList.add('text-white');
+      }
+    }
+  }, { passive: true });
+</script>
+
+</body>
+</html聽滾動事件來改變樣式
+    window.addEventListener('scroll', function() {
+      const navLinks = header.querySelectorAll('.nav-link');
+      const menuBtn = header.querySelector('.menu-btn');
+      
+      if (window.scrollY > 100) {
+        // 滾動後：白色背景 + 陰影 + 深色文字
+        header.style.backgroundColor = 'white';
+        header.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+        
+        navLinks.forEach(link => {
+          link.classList.remove('text-white', 'hover:text-primary-300');
+          link.classList.add('text-neutral-800', 'hover:text-primary-600');
+        });
+        
+        if (menuBtn) {
+          menuBtn.classList.remove('text-white', 'hover:text-primary-300');
+          menuBtn.classList.add('text-neutral-800', 'hover:text-primary-600');
+        }
+      } else {
+        // 初始：透明背景 + 白色文字
+        header.style.backgroundColor = 'transparent';
+        header.style.boxShadow = 'none';
+        
+        navLinks.forEach(link => {
+          link.classList.remove('text-neutral-800', 'hover:text-primary-600');
+          link.classList.add('text-white', 'hover:text-primary-300');
+        });
+        
+        if (menuBtn) {
+          menuBtn.classList.remove('text-neutral-800', 'hover:text-primary-600');
+          menuBtn.classList.add('text-white', 'hover:text-primary-300');
+        }
+      }
+    }, { passive: true });
+  });
+</script>
