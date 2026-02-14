@@ -7,22 +7,57 @@
 
         <!-- Tailwind CSS -->
         <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            primary: {
+                                50: "#faf6f2",
+                                100: "#f5ede5",
+                                200: "#e9cab1",
+                                300: "#ddb18a",
+                                400: "#d19863",
+                                500: "#c39b79",
+                                600: "#a67d5f",
+                                700: "#8a6447",
+                                800: "#6d4b30",
+                                900: "#4a3219",
+                            },
+                            background: {
+                                DEFAULT: "#fdfbf9",
+                                card: "#ffffff",
+                                muted: "#f5f5f5",
+                            },
+                            border: {
+                                DEFAULT: "#d4d4d8",
+                            },
+                            text: {
+                                primary: "#2c2c2c",
+                                secondary: "#6e6e6e",
+                                muted: "#9e9e9e",
+                            },
+                        },
+                    },
+                },
+            };
+        </script>
 
         <style>
             /* 每個 header 區塊樣式 */
             .header-section {
-                margin-bottom: 4rem;
+                margin-bottom: 3rem;
                 background: white;
-                border-radius: 1rem;
+                border: 1px solid #d4d4d8;
+                border-radius: 0.5rem;
                 overflow: visible;
-                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             }
 
             .header-info {
-                background: #c39b79;
-                color: white;
-                padding: 1.5rem 2rem;
-                border-radius: 0.5rem 0.5rem 0 0;
+                background: #fdfbf9;
+                border-bottom: 1px solid #d4d4d8;
+                color: #2c2c2c;
+                padding: 1.25rem 1.5rem;
             }
 
             .view-toggle {
@@ -48,7 +83,6 @@
             .view-toggle button.active {
                 background: #c39b79;
                 color: white;
-                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
             }
 
             .code-container {
@@ -92,9 +126,8 @@
 
             .header-preview {
                 position: relative;
-                background: #f9fafb;
-                padding: 2rem;
-                border-radius: 0 0 1rem 1rem;
+                background: #fdfbf9;
+                padding: 1.5rem;
             }
 
             .preview-outer {
@@ -118,8 +151,7 @@
             .preview-wrapper {
                 position: relative;
                 background: white;
-                border: 2px solid #e5e7eb;
-                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                border: 1px solid #d4d4d8;
                 overflow: visible;
                 transition: max-width 0.3s ease;
                 flex-shrink: 0;
@@ -129,7 +161,6 @@
 
             .preview-wrapper.dragging {
                 border-color: #c39b79;
-                box-shadow: 0 8px 16px rgba(195, 155, 121, 0.3);
                 transition: none !important;
                 will-change: max-width;
             }
@@ -201,7 +232,7 @@
                 position: absolute;
                 top: -30px;
                 right: 0;
-                background: rgba(59, 130, 246, 0.9);
+                background: rgba(195, 155, 121, 0.95);
                 color: white;
                 padding: 0.25rem 0.5rem;
                 border-radius: 0.25rem;
@@ -216,7 +247,6 @@
             .preview-wrapper.dragging .width-label,
             .preview-wrapper:hover .width-label {
                 opacity: 1;
-            }
                 box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
             }
 
@@ -249,9 +279,8 @@
             }
 
             .device-btn:hover {
-                background: #f3f4f6;
-                border-color: #d1d5db;
-                transform: translateY(-2px);
+                background: #fdfbf9;
+                border-color: #c39b79;
             }
 
             .device-btn.active {
@@ -310,13 +339,9 @@
             .copy-button {
                 transition: all 0.2s;
             }
-
-            .copy-button:hover {
-                transform: translateY(-2px);
-            }
         </style>
     </head>
-    <body class="bg-gray-50">
+    <body class="bg-background">
         <!-- 頂部導覽 -->
         <div class="action-buttons">
             <div
@@ -346,29 +371,55 @@
                 <div class="flex gap-3">
                     <a
                         href="./README.md"
-                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                        class="inline-flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors text-sm font-medium"
                     >
-                        📖 完整文件
+                        <svg
+                            class="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                            />
+                        </svg>
+                        完整文件
                     </a>
                     <a
                         href="./color-schemes.md"
-                        class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium"
+                        class="inline-flex items-center gap-2 px-4 py-2 border border-border text-text-primary rounded-lg hover:bg-background-muted transition-colors text-sm font-medium"
                     >
-                        🎨 配色速查表
+                        <svg
+                            class="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"
+                            />
+                        </svg>
+                        配色速查表
                     </a>
                 </div>
             </div>
         </div>
 
         <!-- 主標題 -->
-        <div class="text-white py-16" style="background: #e9cab1">
-            <div class="max-w-7xl mx-auto px-4 text-center">
-                <h1
-                    class="text-4xl md:text-5xl font-bold mb-4"
-                    style="color: #4a3f35"
-                >
+        <div class="border-b border-border py-12">
+            <div class="max-w-7xl mx-auto px-4">
+                <h1 class="text-4xl font-bold text-text-primary mb-2">
                     Header 導覽列元件
                 </h1>
+                <p class="text-text-secondary">
+                    三種結構變體，適合不同類型的形象官網
+                </p>
             </div>
         </div>
 
@@ -377,7 +428,10 @@
             <!-- 1. 基礎 Header -->
             <div class="header-section">
                 <div class="header-info">
-                    <h2 class="text-2xl font-bold">基礎 Header</h2>
+                    <h2 class="text-xl font-semibold">基礎 Header</h2>
+                    <p class="text-sm text-text-secondary mt-1">
+                        標準固定式導覽列，適合大多數企業官網
+                    </p>
                 </div>
                 <div class="header-preview">
                     <!-- 控制按鈕區 -->
@@ -605,7 +659,10 @@
             <!-- 2. 下拉選單 Header -->
             <div class="header-section">
                 <div class="header-info">
-                    <h2 class="text-2xl font-bold">下拉選單 Header</h2>
+                    <h2 class="text-xl font-semibold">下拉選單 Header</h2>
+                    <p class="text-sm text-text-secondary mt-1">
+                        支援下拉式子選單，適合內容結構較複雜的網站
+                    </p>
                 </div>
                 <div class="header-preview">
                     <!-- 控制按鈕區 -->
@@ -833,7 +890,10 @@
             <!-- 3. 透明背景 Header -->
             <div class="header-section">
                 <div class="header-info">
-                    <h2 class="text-2xl font-bold">透明背景 Header</h2>
+                    <h2 class="text-xl font-semibold">透明背景 Header</h2>
+                    <p class="text-sm text-text-secondary mt-1">
+                        初始透明背景，捲動後變實色。適合有大型主視覺的頁面
+                    </p>
                 </div>
                 <div class="header-preview">
                     <!-- 控制按鈕區 -->
@@ -1060,19 +1120,19 @@
         </div>
 
         <!-- Footer -->
-        <footer class="py-12 bg-gray-900 text-gray-400 mt-16">
+        <footer class="py-12 border-t border-border mt-16">
             <div class="max-w-7xl mx-auto px-4 text-center">
-                <p class="mb-2">UI Component Library © 2026</p>
-                <p class="text-sm">
+                <p class="text-text-secondary text-sm mb-2">
+                    UI Component Library © 2026
+                </p>
+                <p class="text-text-muted text-xs mb-4">
                     Built with HTML + Tailwind CSS + JavaScript
                 </p>
-                <div class="mt-4">
-                    <a
-                        href="../../index.html"
-                        class="text-blue-400 hover:text-blue-300 underline"
-                        >返回元件庫首頁</a
-                    >
-                </div>
+                <a
+                    href="../../index.html"
+                    class="text-primary-600 hover:text-primary-700 text-sm font-medium"
+                    >返回元件庫首頁</a
+                >
             </div>
         </footer>
 
@@ -1127,7 +1187,17 @@
                 if (!codeContent.querySelector("code").textContent) {
                     try {
                         const response = await fetch(filePath);
-                        const html = await response.text();
+                        let html = await response.text();
+
+                        // 移除 live-server 注入的程式碼區塊
+                        html = html.replace(
+                            /<!--\s*Code injected by live-server\s*-->[\s\S]*?<script>[\s\S]*?<\/script>/gi,
+                            "",
+                        );
+                        html = html.replace(
+                            /<script>[\s\S]*?IsThisFirstTime_Log_From_LiveServer[\s\S]*?<\/script>/gi,
+                            "",
+                        );
 
                         // 提取 body 標籤內的內容
                         const parser = new DOMParser();
@@ -1158,20 +1228,20 @@
                     await navigator.clipboard.writeText(code);
                     btn.classList.add("copied");
                     btn.innerHTML = `
-                        <svg class="inline-block w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                        </svg>
-                        已複製
-                    `;
+                                    <svg class="inline-block w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                    已複製
+                                `;
 
                     setTimeout(() => {
                         btn.classList.remove("copied");
                         btn.innerHTML = `
-                            <svg class="inline-block w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                            </svg>
-                            複製
-                        `;
+                                        <svg class="inline-block w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                        </svg>
+                                        複製
+                                    `;
                     }, 2000);
                 } catch (error) {
                     alert("複製失敗");

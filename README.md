@@ -23,7 +23,7 @@
 ### 安裝
 
 1. 取得專案
-   `git clone http://cddev.creer-design.com:3000/creerdesign/proagent-onepage`
+   `git clone
 2. 移動到專案
    `cd proagent-onepage`
 3. 安裝套件
@@ -88,8 +88,8 @@ root
 
 ### 測試站
 
-- 內審 [https://cddev.creer-design.com/proagent-onepage/](https://cddev.creer-design.com/proagent-onepage/)
-- 客審 [https://cdtest.creer-design.com/proagent-onepage/](https://cdtest.creer-design.com/proagent-onepage/)
+- 內審
+- 客審
 
 ### 正式站
 

@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="zh-TW">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>UI 元件庫 | Component Library</title>
+
+        <!-- Tailwind CSS -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            primary: {
+                                50: "#faf6f2",
+                                100: "#f5ede5",
+                                200: "#e9cab1",
+                                300: "#ddb18a",
+                                400: "#d19863",
+                                500: "#c39b79",
+                                600: "#a67d5f",
+                                700: "#8a6447",
+                                800: "#6d4b30",
+                                900: "#4a3219",
+                            },
+                            background: {
+                                DEFAULT: "#fdfbf9",
+                                card: "#ffffff",
+                                muted: "#f5f5f5",
+                            },
+                            border: {
+                                DEFAULT: "#d4d4d8",
+                            },
+                            text: {
+                                primary: "#2c2c2c",
+                                secondary: "#6e6e6e",
+                                muted: "#9e9e9e",
+                            },
+                        },
+                    },
+                },
+            };
+        </script>
+
+        <style>
+            /* Tailwind Config for UI Library */
+            @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap");
+
+            body {
+                font-family: "Noto Sans TC", sans-serif;
+            }
+
+            /* 響應式預覽模態框 */
+            .responsive-preview-modal {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: #f3f4f6;
+                z-index: 9999;
+            }
+
+            .responsive-preview-modal.active {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .preview-outer {
+                position: relative;
+                display: flex;
+                align-items: flex-start;
+                justify-content: center;
+                gap: 16px;
+                width: 100%;
+                height: 100%;
+            }
+
+            .preview-container {
+                position: relative;
+                background: white;
+                border: 1px solid #d4d4d8;
+                overflow: visible;
+                transition: max-width 0.3s ease;
+                min-height: 600px;
+                flex-shrink: 0;
+                flex-grow: 0;
+                width: auto;
+            }
+
+            .preview-container.dragging {
+                border-color: #c39b79;
+                transition: none !important;
+                will-change: max-width;
+            }
+
+            body.is-resizing * {
+                cursor: ew-resize !important;
+                user-select: none !important;
+            }
+
+            body.is-resizing iframe {
+                pointer-events: none !important;
+            }
+
+            .preview-container::after {
+                display: none;
+            }
+
+            .resize-handle {
+                position: relative;
+                width: 32px;
+                min-height: 100px;
+                cursor: ew-resize;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: transparent;
+                flex-shrink: 0;
+            }
+
+            .resize-handle::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                width: 3px;
+                background: #c39b79;
+                border-radius: 2px;
+                opacity: 0.5;
+                transition: all 0.2s;
+            }
+
+            .resize-handle:hover::before,
+            .resize-handle.dragging::before {
+                opacity: 1;
+                width: 4px;
+            }
+
+            .resize-handle::after {
+                content: "⋮⋮";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                font-size: 1.5rem;
+                color: white;
+                text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+                letter-spacing: -4px;
+                pointer-events: none;
+            }
+
+            .device-btn {
+                transition: all 0.2s ease;
+            }
+
+            .device-btn.active {
+                background: #c39b79;
+                color: white;
+            }
+
+            .width-indicator {
+                position: fixed;
+                bottom: 2rem;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0, 0, 0, 0.9);
+                color: white;
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.75rem;
+                font-family: monospace;
+                font-size: 1.125rem;
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity 0.3s;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                z-index: 10000;
+            }
+
+            .width-indicator.visible {
+                opacity: 1;
+            }
+
+            .width-indicator .breakpoint-hint {
+                display: block;
+                font-size: 0.75rem;
+                color: #93c5fd;
+                margin-top: 0.25rem;
+                text-align: center;
+            }
+
+            /* 元件目錄卡片 */
+            .component-card {
+                transition: all 0.3s ease;
+                cursor: pointer;
+            }
+
+            .component-card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            }
+
+            .component-count {
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+                background: rgba(0, 0, 0, 0.7);
+                color: white;
+                padding: 0.25rem 0.75rem;
+                border-radius: 9999px;
+                font-size: 0.75rem;
+                font-weight: 600;
+            }
+        </style>
+    </head>
+    <body class="bg-background">
+        <!-- Hero Section -->
+        <div class="border-b border-border">
+            <div class="max-w-7xl mx-auto px-4 py-10 lg:py-20">
+                <div class="max-w-3xl">
+                    <h1
+                        class="text-4xl md:text-5xl lg:text-6xl font-bold text-text-primary mb-6"
+                    >
+                        筑今 UI 庫
+                    </h1>
+
+                    <div
+                        class="flex flex-wrap gap-4 text-sm text-text-secondary"
+                    >
+                        <div class="flex items-center gap-2">
+                            <svg
+                                class="w-4 h-4 text-primary-500"
+                                fill="currentColor"
+                                viewBox="0 0 20 20"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                    clip-rule="evenodd"
+                                />
+                            </svg>
+                            <span>HTML + Tailwind CSS + JS</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <svg
+                                class="w-4 h-4 text-primary-500"
+                                fill="currentColor"
+                                viewBox="0 0 20 20"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                    clip-rule="evenodd"
+                                />
+                            </svg>
+                            <span>完整 RWD 響應式</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <svg
+                                class="w-4 h-4 text-primary-500"
+                                fill="currentColor"
+                                viewBox="0 0 20 20"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                    clip-rule="evenodd"
+                                />
+                            </svg>
+                            <span>零框架依賴</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 搜尋框 -->
+                <div class="max-w-2xl mt-12">
+                    <div class="relative">
+                        <svg
+                            class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-text-muted"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                            />
+                        </svg>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="搜尋元件..."
+                            class="w-full pl-12 pr-4 py-3 border border-border rounded-lg text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200"
+                            oninput="searchComponents()"
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 元件目錄 -->
+        <section class="pb-20">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="mb-12">
+                    <h2 class="text-3xl font-semibold text-text-primary mb-3">
+                        Components
+                    </h2>
+                    <p class="text-text-secondary">
+                        點擊查看各類型元件的所有變體和使用範例
+                    </p>
+                </div>
+
+                <!-- 元件卡片網格 -->
+                <div
+                    id="componentGrid"
+                    class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+                >
+                    <!-- Header 元件 -->
+                    <a
+                        href="./components/header/showcase.html"
+                        class="group block border border-border rounded-lg overflow-hidden bg-background-card hover:shadow-md transition-all duration-200"
+                        data-keywords="header 導覽列 選單 nav navigation menu"
+                    >
+                        <div
+                            class="relative h-40 bg-background-muted border-b border-border flex items-center justify-center"
+                        >
+                            <svg
+                                class="w-16 h-16 text-primary-500"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M4 6h16M4 12h16M4 18h16"
+                                />
+                            </svg>
+                            <div
+                                class="absolute top-3 right-3 px-2 py-1 bg-primary-500 text-white text-xs font-medium rounded"
+                            >
+                                3 個變體
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3
+                                class="text-xl font-semibold text-text-primary mb-2 group-hover:text-primary-500 transition-colors"
+                            >
+                                Header 導覽列
+                            </h3>
+                            <p
+                                class="text-text-secondary text-sm mb-4 leading-relaxed"
+                            >
+                                固定式、下拉選單、透明背景等多種導覽列結構
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-primary-50 text-primary-700"
+                                    >基礎</span
+                                >
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-primary-50 text-primary-700"
+                                    >下拉</span
+                                >
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-primary-50 text-primary-700"
+                                    >透明</span
+                                >
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Hero 元件 -->
+                    <div
+                        class="group block border border-border rounded-lg overflow-hidden bg-background-card opacity-60 cursor-not-allowed"
+                        data-keywords="hero 主視覺 banner 首頁"
+                    >
+                        <div
+                            class="relative h-40 bg-background-muted border-b border-border flex items-center justify-center"
+                        >
+                            <svg
+                                class="w-16 h-16 text-text-secondary"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                />
+                            </svg>
+                            <div
+                                class="absolute top-3 right-3 px-2 py-1 bg-zinc-400 text-white text-xs font-medium rounded"
+                            >
+                                即將推出
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3
+                                class="text-xl font-semibold text-text-primary mb-2"
+                            >
+                                Hero 主視覺
+                            </h3>
+                            <p
+                                class="text-text-secondary text-sm mb-4 leading-relaxed"
+                            >
+                                首頁大圖、影片背景、輪播等主視覺區塊
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >全圖</span
+                                >
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >左右</span
+                                >
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >輪播</span
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cards 元件 -->
+                    <div
+                        class="group block border border-border rounded-lg overflow-hidden bg-background-card opacity-60 cursor-not-allowed"
+                        data-keywords="cards 卡片 三欄 grid 網格"
+                    >
+                        <div
+                            class="relative h-40 bg-background-muted border-b border-border flex items-center justify-center"
+                        >
+                            <svg
+                                class="w-16 h-16 text-text-secondary"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                                />
+                            </svg>
+                            <div
+                                class="absolute top-3 right-3 px-2 py-1 bg-zinc-400 text-white text-xs font-medium rounded"
+                            >
+                                即將推出
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3
+                                class="text-xl font-semibold text-text-primary mb-2"
+                            >
+                                Cards 卡片區塊
+                            </h3>
+                            <p
+                                class="text-text-secondary text-sm mb-4 leading-relaxed"
+                            >
+                                三欄式卡片、服務介紹、產品展示、團隊成員
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >服務</span
+                                >
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >產品</span
+                                >
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >團隊</span
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer 元件 -->
+                    <div
+                        class="group block border border-border rounded-lg overflow-hidden bg-background-card opacity-60 cursor-not-allowed"
+                        data-keywords="footer 頁尾 底部"
+                    >
+                        <div
+                            class="relative h-40 bg-background-muted border-b border-border flex items-center justify-center"
+                        >
+                            <svg
+                                class="w-16 h-16 text-text-secondary"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M19 9l-7 7-7-7"
+                                />
+                            </svg>
+                            <div
+                                class="absolute top-3 right-3 px-2 py-1 bg-zinc-400 text-white text-xs font-medium rounded"
+                            >
+                                即將推出
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3
+                                class="text-xl font-semibold text-text-primary mb-2"
+                            >
+                                Footer 頁尾
+                            </h3>
+                            <p
+                                class="text-text-secondary text-sm mb-4 leading-relaxed"
+                            >
+                                簡約版、完整版頁尾，含連結、社群、版權資訊
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >簡約</span
+                                >
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >完整</span
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layouts 元件 -->
+                    <div
+                        class="group block border border-border rounded-lg overflow-hidden bg-background-card opacity-60 cursor-not-allowed"
+                        data-keywords="layout 版型 排版"
+                    >
+                        <div
+                            class="relative h-40 bg-background-muted border-b border-border flex items-center justify-center"
+                        >
+                            <svg
+                                class="w-16 h-16 text-text-secondary"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M4 5a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3zM14 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1h-4a1 1 0 01-1-1v-3z"
+                                />
+                            </svg>
+                            <div
+                                class="absolute top-3 right-3 px-2 py-1 bg-zinc-400 text-white text-xs font-medium rounded"
+                            >
+                                即將推出
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3
+                                class="text-xl font-semibold text-text-primary mb-2"
+                            >
+                                Layouts 版型結構
+                            </h3>
+                            <p
+                                class="text-text-secondary text-sm mb-4 leading-relaxed"
+                            >
+                                左右分欄、上下結構、網格排版等常見版型
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >左右</span
+                                >
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >上下</span
+                                >
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >網格</span
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Buttons 元件 -->
+                    <div
+                        class="group block border border-border rounded-lg overflow-hidden bg-background-card opacity-60 cursor-not-allowed"
+                        data-keywords="button 按鈕 cta"
+                    >
+                        <div
+                            class="relative h-40 bg-background-muted border-b border-border flex items-center justify-center"
+                        >
+                            <svg
+                                class="w-16 h-16 text-text-secondary"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"
+                                />
+                            </svg>
+                            <div
+                                class="absolute top-3 right-3 px-2 py-1 bg-zinc-400 text-white text-xs font-medium rounded"
+                            >
+                                即將推出
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3
+                                class="text-xl font-semibold text-text-primary mb-2"
+                            >
+                                Buttons 按鈕
+                            </h3>
+                            <p
+                                class="text-text-secondary text-sm mb-4 leading-relaxed"
+                            >
+                                主要按鈕、次要按鈕、大小尺寸、圖示按鈕
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >主要</span
+                                >
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >次要</span
+                                >
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-zinc-100 text-zinc-600"
+                                    >圖示</span
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 無搜尋結果 -->
+                <div id="noResults" class="hidden text-center py-16">
+                    <div class="flex justify-center mb-4">
+                        <svg
+                            class="w-16 h-16 text-text-secondary"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="1.5"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                            />
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-text-primary mb-2">
+                        找不到相關元件
+                    </h3>
+                    <p class="text-text-secondary">
+                        試試其他關鍵字，或<button
+                            onclick="clearSearch()"
+                            class="text-primary-500 hover:text-primary-600 transition-colors"
+                        >
+                            清除搜尋</button
+                        >瀏覽所有元件
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 響應式預覽模態框 -->
+        <div id="responsivePreviewModal" class="responsive-preview-modal">
+            <!-- 頂部控制列 -->
+            <div class="bg-white border-b border-gray-200 px-6 py-4">
+                <div
+                    class="max-w-7xl mx-auto flex items-center justify-between"
+                >
+                    <div>
+                        <h3
+                            id="previewTitle"
+                            class="text-lg font-semibold text-text-primary"
+                        >
+                            響應式預覽
+                        </h3>
+                        <p class="text-sm text-text-secondary">
+                            點擊裝置按鈕切換尺寸，或<span
+                                class="text-primary-600 font-medium"
+                                >拖曳邊框</span
+                            >自由調整寬度
+                        </p>
+                    </div>
+
+                    <!-- 關閉按鈕 -->
+                    <button
+                        onclick="closeResponsivePreview()"
+                        class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                        title="關閉預覽"
+                    >
+                        <svg
+                            class="w-6 h-6"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"
+                            />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 裝置預設按鈕 -->
+            <div class="bg-gray-50 border-b border-gray-200 px-6 py-3">
+                <div class="max-w-7xl mx-auto">
+                    <!-- 常用裝置尺寸 -->
+                    <div class="flex items-center gap-2 flex-wrap mb-3">
+                        <span class="text-sm font-medium text-gray-700 mr-2"
+                            >裝置預設：</span
+                        >
+                        <button
+                            onclick="setPreviewWidth(1920)"
+                            class="device-btn px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                            data-width="1920"
+                        >
+                            Desktop (1920px)
+                        </button>
+                        <button
+                            onclick="setPreviewWidth(1366)"
+                            class="device-btn px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                            data-width="1366"
+                        >
+                            Laptop (1366px)
+                        </button>
+                        <button
+                            onclick="setPreviewWidth(1024)"
+                            class="device-btn px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                            data-width="1024"
+                        >
+                            Tablet HD (1024px)
+                        </button>
+                        <button
+                            onclick="setPreviewWidth(768)"
+                            class="device-btn px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                            data-width="768"
+                        >
+                            Tablet (768px)
+                        </button>
+                        <button
+                            onclick="setPreviewWidth(375)"
+                            class="device-btn px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                            data-width="375"
+                        >
+                            Mobile (375px)
+                        </button>
+                        <button
+                            onclick="setPreviewWidth(320)"
+                            class="device-btn px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                            data-width="320"
+                        >
+                            Small (320px)
+                        </button>
+                    </div>
+
+                    <!-- Tailwind 斷點 -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-sm font-medium text-text-primary mr-2"
+                            >Tailwind 斷點：</span
+                        >
+                        <button
+                            onclick="setPreviewWidth(640)"
+                            class="device-btn px-3 py-1.5 bg-primary-50 border border-primary-300 rounded text-xs font-medium text-primary-700 hover:bg-primary-100"
+                            data-width="640"
+                        >
+                            sm: 640px
+                        </button>
+                        <button
+                            onclick="setPreviewWidth(768)"
+                            class="device-btn px-3 py-1.5 bg-primary-50 border border-primary-300 rounded text-xs font-medium text-primary-700 hover:bg-primary-100"
+                            data-width="768"
+                        >
+                            md: 768px
+                        </button>
+                        <button
+                            onclick="setPreviewWidth(1024)"
+                            class="device-btn px-3 py-1.5 bg-primary-50 border border-primary-300 rounded text-xs font-medium text-primary-700 hover:bg-primary-100"
+                            data-width="1024"
+                        >
+                            lg: 1024px
+                        </button>
+                        <button
+                            onclick="setPreviewWidth(1280)"
+                            class="device-btn px-3 py-1.5 bg-primary-50 border border-primary-300 rounded text-xs font-medium text-primary-700 hover:bg-primary-100"
+                            data-width="1280"
+                        >
+                            xl: 1280px
+                        </button>
+                        <button
+                            onclick="setPreviewWidth(1536)"
+                            class="device-btn px-3 py-1.5 bg-primary-50 border border-primary-300 rounded text-xs font-medium text-primary-700 hover:bg-primary-100"
+                            data-width="1536"
+                        >
+                            2xl: 1536px
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 預覽區域 -->
+            <div class="flex-1 overflow-auto p-6">
+                <div class="preview-outer">
+                    <div
+                        id="previewContainer"
+                        class="preview-container"
+                        style="width: 1366px; max-width: 1366px"
+                    >
+                        <iframe
+                            id="previewFrame"
+                            src=""
+                            class="w-full h-full border-0"
+                            style="min-height: 600px"
+                        ></iframe>
+                    </div>
+                    <div
+                        id="resizeHandle"
+                        class="resize-handle"
+                        title="拖曳調整寬度"
+                    ></div>
+                </div>
+            </div>
+
+            <!-- 寬度指示器 -->
+            <div id="widthIndicator" class="width-indicator"></div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="py-12 border-t border-border">
+            <div class="max-w-6xl mx-auto px-4 text-center">
+                <p class="text-text-secondary text-sm mb-2">
+                    UI Component Library © 2026
+                </p>
+                <p class="text-text-muted text-xs">
+                    Built with HTML + Tailwind CSS + JavaScript
+                </p>
+            </div>
+        </footer>
+
+        <!-- JavaScript -->
+        <script>
+            // ========== 搜尋功能 ==========
+            function searchComponents() {
+                const searchInput = document
+                    .getElementById("searchInput")
+                    .value.toLowerCase();
+                const cards = document.querySelectorAll(".component-card");
+                const noResults = document.getElementById("noResults");
+                let hasResults = false;
+
+                cards.forEach((card) => {
+                    const keywords = card
+                        .getAttribute("data-keywords")
+                        .toLowerCase();
+                    const title = card
+                        .querySelector("h3")
+                        .textContent.toLowerCase();
+
+                    if (
+                        keywords.includes(searchInput) ||
+                        title.includes(searchInput) ||
+                        searchInput === ""
+                    ) {
+                        card.style.display = "block";
+                        hasResults = true;
+                    } else {
+                        card.style.display = "none";
+                    }
+                });
+
+                noResults.classList.toggle("hidden", hasResults);
+            }
+
+            function clearSearch() {
+                document.getElementById("searchInput").value = "";
+                searchComponents();
+            }
+
+            // ========== 響應式預覽功能 ==========
+
+            let isDragging = false;
+            let startX = 0;
+            let startWidth = 0;
+            let containerStartLeft = 0; // 記錄容器起始左邊緣位置
+
+            // 打開響應式預覽
+            function openResponsivePreview(url, title) {
+                const modal = document.getElementById("responsivePreviewModal");
+                const previewFrame = document.getElementById("previewFrame");
+                const previewTitle = document.getElementById("previewTitle");
+
+                previewFrame.src = url;
+                previewTitle.textContent = title + " - 響應式預覽";
+                modal.classList.add("active");
+
+                // 預設顯示 Laptop 尺寸，並顯示寬度指示器
+                setTimeout(() => {
+                    setPreviewWidth(1366);
+                    updateWidthIndicator(1366);
+                }, 100);
+            }
+
+            // 關閉響應式預覽
+            function closeResponsivePreview() {
+                const modal = document.getElementById("responsivePreviewModal");
+                const previewFrame = document.getElementById("previewFrame");
+
+                modal.classList.remove("active");
+                previewFrame.src = "";
+
+                // 移除所有裝置按鈕的 active 狀態
+                document.querySelectorAll(".device-btn").forEach((btn) => {
+                    btn.classList.remove("active");
+                });
+            }
+
+            // 設定預覽寬度
+            function setPreviewWidth(width) {
+                const container = document.getElementById("previewContainer");
+                const maxWidth = window.innerWidth - 100;
+                const finalWidth = Math.min(width, maxWidth);
+
+                container.style.width = finalWidth + "px";
+                container.style.maxWidth = finalWidth + "px";
+                updateWidthIndicator(finalWidth);
+
+                // 更新裝置按鈕的 active 狀態
+                document.querySelectorAll(".device-btn").forEach((btn) => {
+                    const btnWidth = parseInt(btn.getAttribute("data-width"));
+                    if (btnWidth === width) {
+                        btn.classList.add("active");
+                    } else {
+                        btn.classList.remove("active");
+                    }
+                });
+            }
+
+            // 顯示寬度指示器（帶 Tailwind 斷點提示）
+            function updateWidthIndicator(width) {
+                const indicator = document.getElementById("widthIndicator");
+
+                // 判斷 Tailwind 斷點
+                let breakpoint = "";
+                if (width < 640) {
+                    breakpoint =
+                        '<span class="breakpoint-hint">Mobile (< sm)</span>';
+                } else if (width >= 640 && width < 768) {
+                    breakpoint =
+                        '<span class="breakpoint-hint">Tailwind sm (640px+)</span>';
+                } else if (width >= 768 && width < 1024) {
+                    breakpoint =
+                        '<span class="breakpoint-hint">Tailwind md (768px+)</span>';
+                } else if (width >= 1024 && width < 1280) {
+                    breakpoint =
+                        '<span class="breakpoint-hint">Tailwind lg (1024px+)</span>';
+                } else if (width >= 1280 && width < 1536) {
+                    breakpoint =
+                        '<span class="breakpoint-hint">Tailwind xl (1280px+)</span>';
+                } else {
+                    breakpoint =
+                        '<span class="breakpoint-hint">Tailwind 2xl (1536px+)</span>';
+                }
+
+                indicator.innerHTML = `<strong>${width}px</strong>${breakpoint}`;
+                indicator.classList.add("visible");
+
+                // 5 秒後自動隱藏
+                clearTimeout(window.widthIndicatorTimeout);
+                window.widthIndicatorTimeout = setTimeout(() => {
+                    indicator.classList.remove("visible");
+                }, 5000);
+            }
+
+            // 拖曳調整寬度功能
+            const resizeHandle = document.getElementById("resizeHandle");
+
+            resizeHandle.addEventListener("mousedown", (e) => {
+                isDragging = true;
+                startX = e.clientX;
+                const container = document.getElementById("previewContainer");
+                const rect = container.getBoundingClientRect();
+                startWidth = rect.width;
+                containerStartLeft = rect.left; // 記錄容器左邊緣位置
+                resizeHandle.classList.add("dragging");
+                container.classList.add("dragging");
+                document.body.classList.add("is-resizing");
+
+                // 防止選取文字
+                e.preventDefault();
+                e.stopPropagation();
+
+                // 顯示寬度指示器
+                updateWidthIndicator(startWidth);
+            });
+
+            document.addEventListener("mousemove", (e) => {
+                if (!isDragging) return;
+
+                e.preventDefault();
+
+                const container = document.getElementById("previewContainer");
+                const deltaX = e.clientX - startX;
+                const newWidth = startWidth + deltaX;
+
+                // 限制最小和最大寬度
+                const minWidth = 320;
+                const maxWidth = window.innerWidth - 100;
+                const finalWidth = Math.max(
+                    minWidth,
+                    Math.min(newWidth, maxWidth),
+                );
+
+                // 同時設置 width 和 max-width 確保在 flex 布局中生效
+                container.style.width = finalWidth + "px";
+                container.style.maxWidth = finalWidth + "px";
+                updateWidthIndicator(finalWidth);
+
+                // 拖曳時移除所有裝置按鈕的 active 狀態
+                document.querySelectorAll(".device-btn").forEach((btn) => {
+                    btn.classList.remove("active");
+                });
+            });
+
+            document.addEventListener("mouseup", () => {
+                if (isDragging) {
+                    isDragging = false;
+                    const container =
+                        document.getElementById("previewContainer");
+                    resizeHandle.classList.remove("dragging");
+                    container.classList.remove("dragging");
+                    document.body.classList.remove("is-resizing");
+                }
+            });
+
+            // 處理滑鼠離開視窗的情況
+            document.addEventListener("mouseleave", () => {
+                if (isDragging) {
+                    isDragging = false;
+                    const container =
+                        document.getElementById("previewContainer");
+                    resizeHandle.classList.remove("dragging");
+                    container.classList.remove("dragging");
+                    document.body.classList.remove("is-resizing");
+                }
+            });
+
+            // ESC 鍵關閉預覽
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    const modal = document.getElementById(
+                        "responsivePreviewModal",
+                    );
+                    if (modal.classList.contains("active")) {
+                        closeResponsivePreview();
+                    }
+                }
+            });
+        </script>
+    </body>
+</html>

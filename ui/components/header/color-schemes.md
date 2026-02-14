@@ -1,274 +1,154 @@
-# Header 配色速查表
+# Header 配色指南
 
-快速替換 Header 配色方案，只需要全局搜尋替換以下 Tailwind class。
+本 UI 庫採用統一的 **Creer Design 配色系統**，所有組件遵循一致的視覺風格。
 
-## 🎨 配色方案
+## Creer Design 主題
 
-### 1️⃣ 企業專業風格（預設）
-
-**適用：**金融、法律、顧問公司
+Header 組件使用以下 Creer Design 配色：
 
 ```plaintext
-背景：bg-white
-文字：text-gray-800
-Hover：hover:text-blue-600
-Hover 背景：hover:bg-blue-50
+主色 (Primary):     #c39b79  - 連結 Hover、Active 狀態
+輔助色 (Secondary): #e9cab1  - Hover 背景
+背景色 (Background): #fdfbf9  - 頁面背景
+邊框色 (Border):    #d4d4d8  - 細微邊框
+文字色 (Text):      #2c2c2c  - 主要文字
 ```
 
-**搜尋替換：**
+### 使用方式
 
-- 無需修改（預設就是這個配色）
-
----
-
-### 2️⃣ 科技現代風格
-
-**適用：**科技公司、新創、SaaS
-
-```plaintext
-背景：bg-slate-900
-文字：text-slate-100
-Hover：hover:text-cyan-400
-Hover 背景：hover:bg-slate-800
-```
-
-**搜尋替換：**
-
-```
-bg-white          → bg-slate-900
-text-gray-800     → text-slate-100
-hover:text-blue-600 → hover:text-cyan-400
-hover:bg-gray-50  → hover:bg-slate-800
-shadow-md         → shadow-lg shadow-slate-900/50
-```
-
----
-
-### 3️⃣ 創意設計風格
-
-**適用：**設計公司、創意產業、藝術工作室
-
-```plaintext
-背景：bg-purple-50
-文字：text-purple-900
-Hover：hover:text-pink-600
-Hover 背景：hover:bg-purple-100
-```
-
-**搜尋替換：**
-
-```
-bg-white          → bg-purple-50
-text-gray-800     → text-purple-900
-hover:text-blue-600 → hover:text-pink-600
-hover:bg-gray-50  → hover:bg-purple-100
-```
-
----
-
-### 4️⃣ 環保自然風格
-
-**適用：**環保企業、有機產品、戶外品牌
-
-```plaintext
-背景：bg-green-50
-文字：text-green-900
-Hover：hover:text-emerald-600
-Hover 背景：hover:bg-green-100
-```
-
-**搜尋替換：**
-
-```
-bg-white          → bg-green-50
-text-gray-800     → text-green-900
-hover:text-blue-600 → hover:text-emerald-600
-hover:bg-gray-50  → hover:bg-green-100
-```
-
----
-
-### 5️⃣ 極簡黑白風格
-
-**適用：**建築、攝影、高端品牌
-
-```plaintext
-背景：bg-neutral-950
-文字：text-neutral-50
-Hover：hover:text-white
-Hover 背景：hover:bg-neutral-900
-```
-
-**搜尋替換：**
-
-```
-bg-white          → bg-neutral-950
-text-gray-800     → text-neutral-50
-hover:text-blue-600 → hover:text-white
-hover:bg-gray-50  → hover:bg-neutral-900
-shadow-md         → shadow-xl shadow-black/30
-```
-
----
-
-### 6️⃣ 溫暖友善風格
-
-**適用：**餐飲、教育、社區服務
-
-```plaintext
-背景：bg-amber-50
-文字：text-amber-900
-Hover：hover:text-orange-600
-Hover 背景：hover:bg-amber-100
-```
-
-**搜尋替換：**
-
-```
-bg-white          → bg-amber-50
-text-gray-800     → text-amber-900
-hover:text-blue-600 → hover:text-orange-600
-hover:bg-gray-50  → hover:bg-amber-100
-```
-
----
-
-### 7️⃣ 醫療健康風格
-
-**適用：**醫療、健康、診所
-
-```plaintext
-背景：bg-blue-50
-文字：text-blue-900
-Hover：hover:text-sky-600
-Hover 背景：hover:bg-blue-100
-```
-
-**搜尋替換：**
-
-```
-bg-white          → bg-blue-50
-text-gray-800     → text-blue-900
-hover:text-blue-600 → hover:text-sky-600
-hover:bg-gray-50  → hover:bg-blue-100
-```
-
----
-
-### 8️⃣ 奢華高端風格
-
-**適用：**精品、珠寶、飯店
-
-```plaintext
-背景：bg-slate-800
-文字：text-amber-100
-Hover：hover:text-amber-400
-Hover 背景：hover:bg-slate-700
-```
-
-**搜尋替換：**
-
-```
-bg-white          → bg-slate-800
-text-gray-800     → text-amber-100
-hover:text-blue-600 → hover:text-amber-400
-hover:bg-gray-50  → hover:bg-slate-700
-shadow-md         → shadow-xl shadow-black/50
-```
-
----
-
-## 🛠 使用方式
-
-### 方法 1：全局搜尋替換（推薦）
-
-1. 在 VS Code 中按 `Ctrl + H`（Windows）或 `Cmd + H`（Mac）
-2. 開啟「在檔案中尋找和取代」
-3. 限制搜尋範圍到你複製的 header 檔案
-4. 按照上面的對照表逐一替換
-
-### 方法 2：手動修改
-
-直接在 HTML 中找到對應的 class 並替換
-
-### 方法 3：使用 CSS 變數（進階）
-
-如果同一個網站需要多個頁面共用配色：
+Header 組件已預設套用 Creer Design 配色，使用以下 Tailwind classes：
 
 ```html
-<!-- 在 <head> 中加入 -->
-<style>
-  :root {
-    --header-bg: white;
-    --header-text: #1f2937;
-    --header-hover: #2563eb;
-    --header-hover-bg: #f9fafb;
-  }
-</style>
-
-<!-- 然後在 header 中使用 -->
-<header class="bg-[--header-bg]">
-  <a class="text-[--header-text] hover:text-[--header-hover]"></a>
+<!-- Header 背景 -->
+<header class="bg-white">
+  <!-- 文字顏色 -->
+  <a class="text-text-primary">
+    <!-- Hover 狀態 -->
+    <a class="hover:text-primary-500">
+      <!-- Hover 背景 -->
+      <a class="hover:bg-primary-50"></a></a
+  ></a>
 </header>
 ```
 
 ---
 
-## 🎯 快速決策指南
+## 配色替換清單
 
-**我的客戶是...**
+如果您需要將 Header 從預設配色改為 Creer Design 主題，使用全局搜尋替換：
 
-- 🏢 **傳統產業、需要專業感** → 企業專業風格
-- 💻 **科技公司、年輕團隊** → 科技現代風格
-- 🎨 **創意產業、個性品牌** → 創意設計風格
-- 🌱 **環保相關、自然產品** → 環保自然風格
-- 📐 **極簡設計、高端品牌** → 極簡黑白風格
-- ☕ **親民服務、社區導向** → 溫暖友善風格
-- 🏥 **醫療保健、專業服務** → 醫療健康風格
-- 💎 **奢侈品、精品服務** → 奢華高端風格
+### 基本配色替換
 
----
+```plaintext
+# 文字顏色
+text-gray-800       → text-text-primary
+text-gray-600       → text-text-secondary
 
-## 💡 自訂配色技巧
+# Hover 狀態
+hover:text-blue-600 → hover:text-primary-500
 
-### 使用品牌主色
+# Hover 背景
+hover:bg-gray-50    → hover:bg-primary-50
+hover:bg-blue-50    → hover:bg-primary-50
 
-如果客戶有品牌指定色（例如 `#FF6B35`）：
+# 按鈕顏色
+bg-blue-600         → bg-primary-500
+hover:bg-blue-700   → hover:bg-primary-600
 
-1. 到 [Tailwind Color Generator](https://uicolors.app/create)
-2. 輸入品牌色，生成完整色階
-3. 在 `tailwind.config.js` 加入自訂顏色：
-
-```javascript
-module.exports = {
-  theme: {
-    extend: {
-      colors: {
-        brand: {
-          50: "#fff1f0",
-          // ... 其他色階
-          600: "#FF6B35",
-          // ... 其他色階
-        },
-      },
-    },
-  },
-};
+# 背景顏色
+bg-white            → bg-white (保持不變)
+bg-gray-50          → bg-background-muted
 ```
 
-4. 使用：`text-brand-600` `hover:text-brand-700`
+---
+
+## 深色模式變體
+
+如需深色模式 Header（適合深色風格網站）：
+
+```plaintext
+# 背景
+bg-white            → bg-neutral-9
+
+# 文字
+text-text-primary   → text-neutral-1
+text-text-secondary → text-neutral-3
+
+# Hover
+hover:text-primary-500  → hover:text-primary-200
+hover:bg-primary-50     → hover:bg-primary-900/20
+```
 
 ---
 
-## 📊 配色對照表（快速查閱）
+## 完整範例
 
-| 風格     | 背景        | 文字       | Hover       | 適用產業   |
-| -------- | ----------- | ---------- | ----------- | ---------- |
-| 企業專業 | white       | gray-800   | blue-600    | 金融、法律 |
-| 科技現代 | slate-900   | slate-100  | cyan-400    | 科技、新創 |
-| 創意設計 | purple-50   | purple-900 | pink-600    | 設計、藝術 |
-| 環保自然 | green-50    | green-900  | emerald-600 | 環保、有機 |
-| 極簡黑白 | neutral-950 | neutral-50 | white       | 建築、攝影 |
-| 溫暖友善 | amber-50    | amber-900  | orange-600  | 餐飲、教育 |
-| 醫療健康 | blue-50     | blue-900   | sky-600     | 醫療、診所 |
-| 奢華高端 | slate-800   | amber-100  | amber-400   | 精品、飯店 |
+### 基本連結元素
+
+```html
+<!-- Creer Design 風格 -->
+<a
+  href="/about.html"
+  class="text-text-primary hover:text-primary-500 text-base lg:text-lg font-medium transition-colors duration-200"
+>
+  關於我們
+</a>
+```
+
+### 按鈕元素
+
+```html
+<!-- Primary Button -->
+<a
+  href="/contact.html"
+  class="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors duration-200 font-medium"
+>
+  聯絡我們
+</a>
+```
+
+### Hover 背景元素
+
+```html
+<!-- 手機版選單項目 -->
+<a
+  href="/services.html"
+  class="text-text-primary hover:text-primary-500 hover:bg-primary-50 transition-colors duration-200 font-medium py-3 px-4 rounded-lg"
+>
+  服務項目
+</a>
+```
+
+---
+
+## 品牌配色客製化
+
+如果您的客戶有指定品牌色，可以在 `ui/tailwind.config.js` 中自訂：
+
+```javascript
+colors: {
+  primary: {
+    500: '#YOUR_BRAND_COLOR',  // 替換為品牌主色
+    600: '#YOUR_DARKER_COLOR',  // 深色變體
+    50: '#YOUR_LIGHTER_COLOR',  // 淺色變體
+  }
+}
+```
+
+然後使用相同的 class 名稱，顏色會自動套用。
+
+---
+
+## 相關資源
+
+- [完整設計系統文件](../../DESIGN-SYSTEM.md)
+- [Creer Design 官網](https://creer-design.com/)
+- [Tailwind CSS 配色工具](https://uicolors.app/create)
+
+---
+
+## 注意事項
+
+- 本 UI 庫統一採用 Creer Design 配色，不再提供多種配色方案
+- 如需其他配色風格，請參考設計系統文件自訂 `ui/tailwind.config.js`
+- 所有組件皆使用相同的配色系統，確保視覺一致性
